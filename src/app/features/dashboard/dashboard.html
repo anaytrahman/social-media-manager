@@ -1,0 +1,100 @@
+<smm-page-header title="Dashboard" [description]="welcome" [breadcrumbs]="breadcrumbs">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="smm-select-compact">
+    <mat-icon matPrefix>calendar_today</mat-icon>
+    <mat-select [value]="selectedRange()" (valueChange)="selectedRange.set($event)" aria-label="Date range">
+      @for (range of dateRanges; track range.value) {
+        <mat-option [value]="range.value">{{ range.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <button mat-icon-button type="button" class="smm-icon-btn" matTooltip="Refresh" aria-label="Refresh dashboard" (click)="refresh()">
+    <mat-icon>refresh</mat-icon>
+  </button>
+</smm-page-header>
+
+<section class="smm-summary-grid" aria-label="Summary">
+  @for (metric of summary; track metric.id) {
+    <smm-summary-card [metric]="metric" />
+  }
+</section>
+
+<div class="row g-3 smm-section">
+  <div class="col-12 col-xl-8">
+    <section class="smm-card" aria-labelledby="perf-title">
+      <header class="smm-card__header">
+        <div>
+          <h2 class="smm-card__title" id="perf-title">Content Performance</h2>
+          <p class="smm-card__subtitle">Published posts and engagement over time</p>
+        </div>
+        <ul class="smm-legend smm-legend--inline">
+          <li class="smm-legend__item"><span class="smm-legend__swatch smm-legend__swatch--1"></span>{{ performance.published.label }}</li>
+          <li class="smm-legend__item"><span class="smm-legend__swatch smm-legend__swatch--2"></span>{{ performance.engagement.label }}</li>
+        </ul>
+      </header>
+      <div class="smm-card__body">
+        <div class="smm-chart"><canvas #performanceChart role="img" aria-label="Line chart of published posts and engagement"></canvas></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <section class="smm-card" aria-labelledby="platform-title">
+      <header class="smm-card__header">
+        <div>
+          <h2 class="smm-card__title" id="platform-title">Social Platform Distribution</h2>
+          <p class="smm-card__subtitle">{{ totalAccounts() }} connected accounts</p>
+        </div>
+      </header>
+      <div class="smm-card__body">
+        <div class="smm-chart smm-chart--doughnut"><canvas #platformChart role="img" aria-label="Doughnut chart of accounts by platform"></canvas></div>
+        <ul class="smm-legend">
+          @for (platform of platforms; track platform.platform; let i = $index) {
+            <li class="smm-legend__item">
+              <span [class]="'smm-legend__swatch smm-legend__swatch--' + (i + 1)"></span>
+              {{ platform.platform }}
+              <span class="smm-legend__value">{{ platform.value }}%</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="smm-table-card" aria-labelledby="activity-title">
+  <header class="smm-card__header pb-3">
+    <div>
+      <h2 class="smm-card__title" id="activity-title">Recent Activity</h2>
+      <p class="smm-card__subtitle">Latest actions across modules</p>
+    </div>
+  </header>
+  <div class="smm-table-scroll">
+    <table mat-table [dataSource]="activity" class="smm-data-table smm-data-table--compact">
+      <ng-container matColumnDef="user">
+        <th mat-header-cell *matHeaderCellDef>User</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="smm-user-cell"><smm-user-avatar [name]="row.user" /><span class="smm-user-cell__name">{{ row.user }}</span></span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="activity">
+        <th mat-header-cell *matHeaderCellDef>Activity</th>
+        <td mat-cell *matCellDef="let row">{{ row.activity }}</td>
+      </ng-container>
+      <ng-container matColumnDef="module">
+        <th mat-header-cell *matHeaderCellDef>Module</th>
+        <td mat-cell *matCellDef="let row" class="smm-cell-muted">{{ row.module }}</td>
+      </ng-container>
+      <ng-container matColumnDef="dateTime">
+        <th mat-header-cell *matHeaderCellDef>Date &amp; Time</th>
+        <td mat-cell *matCellDef="let row" class="smm-cell-muted">{{ row.dateTime | date: dateTimeFormat }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let row"><smm-status-badge [status]="row.status" /></td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="activityColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: activityColumns"></tr>
+    </table>
+  </div>
+</section>

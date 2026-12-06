@@ -1,0 +1,7 @@
+// =============================================================
+// Global stylesheet entry point — loaded exactly once from src/styles.scss.
+// Components may `@use 'variable'` / `@use 'prefix'` (they emit no CSS),
+// but must never @use this file or the CSS-emitting partials below.
+// =============================================================
+@use 'common';
+@use 'layouts';

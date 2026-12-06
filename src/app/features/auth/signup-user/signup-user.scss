@@ -1,0 +1,38 @@
+// Register-only additions — base layout comes from ../login/login.component.scss
+
+.smm-auth__match-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #16a34a; // green-600
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.smm-auth__check-error {
+  margin: 2px 0 0 12px;
+  font-size: 12px;
+  color: var(--mat-sys-error, #dc2626);
+}
+
+.smm-auth__switch {
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: 14px;
+  color: #64748b;
+
+  a {
+    font-weight: 600;
+    color: var(--mat-sys-primary, #2563eb);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+}

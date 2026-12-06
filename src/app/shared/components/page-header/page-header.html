@@ -1,0 +1,11 @@
+<div>
+  <div class="smm-page-title-row">
+    <h1 class="smm-page-title">{{ title() }}</h1>
+    @if (description()) {
+      <p class="smm-page-description">{{ description() }}</p>
+    }
+  </div>
+</div>
+<div class="smm-page-header__actions">
+  <ng-content />
+</div>

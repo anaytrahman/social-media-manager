@@ -1,0 +1,142 @@
+// =============================================================
+// Design tokens — Design 01 · Minimal Enterprise Light
+// Pure variables only (no CSS output) so any stylesheet can @use it.
+// =============================================================
+
+// ---- Brand / primary -----------------------------------------
+$primary-color: #2563eb;
+$primary-hover: #1d4ed8;
+$primary-light: #eff6ff;
+$primary-soft: #dbeafe;
+$active-nav-bg: #eef2ff;
+
+// ---- Surfaces ------------------------------------------------
+$background-color: #f5f6f8;
+$surface-color: #ffffff;
+$surface-muted: #f8fafc;
+$header-bg: $surface-color;
+$sidebar-bg: $surface-color;
+$hover-bg: #f8fafc;
+$selected-row-bg: #f5f8ff;
+
+// ---- Text ----------------------------------------------------
+$text-primary: #0f172a;
+$text-body: #1e293b;
+$text-secondary: #64748b;
+$text-muted: #94a3b8;
+$nav-text: #374151;
+$nav-sub-text: #4b5563;
+$text-on-primary: #ffffff;
+
+// ---- Borders -------------------------------------------------
+$border-color: #e2e8f0;
+$border-strong: #cbd5e1;
+
+// ---- Status --------------------------------------------------
+$success-text: #15803d;
+$success-bg: #dcfce7;
+$success-color: #16a34a;
+$warning-text: #b45309;
+$warning-bg: #fef3c7;
+$warning-color: #d97706;
+$danger-text: #dc2626;
+$danger-bg: #fee2e2;
+$neutral-text: #475569;
+$neutral-bg: #f1f5f9;
+$neutral-color: #64748b;
+$info-text: #1d4ed8;
+$info-bg: #e0e7ff;
+
+// Avatar tones (bg, text) — used for initials avatars
+$avatar-tones: (
+  1: (#e0e7ff, #3730a3),
+  2: (#dcfce7, #166534),
+  3: (#fef3c7, #92400e),
+  4: (#fce7f3, #9d174d),
+  5: (#e0f2fe, #075985),
+  6: (#ede9fe, #5b21b6),
+);
+
+// Chart palette (exposed as CSS custom properties for Chart.js)
+$chart-colors: (#2563eb, #ec4899, #0ea5e9, #ef4444, #0f172a);
+
+// ---- Typography ----------------------------------------------
+$font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-size-xs: 11px;
+$font-size-sm: 12px;
+$font-size-md: 13px;
+$font-size-base: 14px;
+$font-size-lg: 16px;
+$font-size-xl: 18px;
+$font-size-title: 22px;
+$font-size-display: 32px;
+
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+$line-height-base: 1.45;
+$letter-spacing-caps: 0.06em;
+
+// ---- Spacing scale (4px grid) --------------------------------
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 12px;
+$space-4: 16px;
+$space-5: 20px;
+$space-6: 24px;
+$space-8: 32px;
+
+// ---- Radius ----------------------------------------------------
+$border-radius: 6px;
+$card-border-radius: 8px;
+$border-radius-pill: 999px;
+
+// ---- Shadows ---------------------------------------------------
+$shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+$shadow-menu: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+$shadow-drawer: -12px 0 32px rgba(15, 23, 42, 0.14);
+$overlay-color: rgba(15, 23, 42, 0.38);
+
+// ---- Component sizes -----------------------------------------
+$control-height: 40px;
+$control-height-sm: 32px;
+$table-header-height: 44px;
+$table-row-height: 48px;
+$icon-size: 20px;
+$icon-size-sm: 18px;
+$avatar-size: 32px;
+$avatar-size-sm: 24px;
+$avatar-size-md: 38px;
+
+// ---- Layout ----------------------------------------------------
+$header-height: 60px;
+$footer-height: 40px;
+$sidebar-width: 15%;
+$sidebar-min-width: 220px;
+$sidebar-max-width: 290px;
+$sidebar-collapsed-width: 64px;
+$filter-drawer-width: 360px;
+$content-padding: 24px;
+$content-padding-sm: 16px;
+
+// ---- Breakpoints (aligned with Bootstrap 5) ------------------
+$breakpoints: (
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1440px,
+);
+
+// ---- Z-index ---------------------------------------------------
+$z-sidebar: 100;
+$z-header: 200;
+$z-sidebar-mobile: 300;
+$z-drawer: 400;
+
+// ---- Motion ----------------------------------------------------
+$transition-fast: 150ms;
+$transition-base: 220ms;
+$easing: cubic-bezier(0.4, 0, 0.2, 1);

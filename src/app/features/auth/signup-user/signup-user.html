@@ -1,0 +1,174 @@
+<div class="smm-auth">
+  <section class="smm-auth__banner" aria-hidden="true">
+    <div class="smm-brand">
+      <img class="smm-logo" [src]="app.logoUrl" alt="" width="36" height="36" />
+      <span class="smm-brand__name">{{ app.name }}</span>
+    </div>
+    <div class="smm-auth__banner-content">
+      <h2 class="smm-auth__headline">
+        Plan, publish and manage every social channel from one console.
+      </h2>
+      <p class="smm-auth__lead">
+        Coordinate admins and managers, schedule content and track performance across all your
+        connected accounts.
+      </p>
+      <img
+        class="smm-auth__illustration"
+        src="images/login-illustration.svg"
+        alt=""
+        width="560"
+        height="400"
+      />
+    </div>
+  </section>
+
+  <section class="smm-auth__panel">
+    <div class="smm-auth__form-wrap">
+      <div class="smm-brand smm-auth__mobile-brand">
+        <img class="smm-logo" [src]="app.logoUrl" alt="" width="36" height="36" />
+        <span class="smm-brand__name">{{ app.name }}</span>
+      </div>
+
+      <h1 class="smm-page-title">Create Account</h1>
+      <p class="smm-page-description mt-1 mb-4">
+        Sign up to get started with your {{ app.tagline.toLowerCase() }}.
+      </p>
+
+      @if (registerError()) {
+        <div class="smm-form-alert" role="alert">
+          <mat-icon>error</mat-icon>{{ registerError() }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="registerHandler()" novalidate>
+        <!-- Full Name -->
+        <label class="smm-form-label" for="register-name">Full Name</label>
+        <mat-form-field appearance="outline" class="smm-form-field">
+          <mat-icon matPrefix>person</mat-icon>
+          <input
+            matInput
+            id="register-name"
+            type="text"
+            formControlName="fullName"
+            placeholder="John Doe"
+            autocomplete="name"
+          />
+          @if (form.controls.fullName.hasError('required')) {
+            <mat-error>{{ messages.required('Full name') }}</mat-error>
+          } @else if (form.controls.fullName.hasError('minlength')) {
+            <mat-error>Full name must be at least {{ nameMinLength }} characters.</mat-error>
+          } @else if (form.controls.fullName.hasError('pattern')) {
+            <mat-error>Full name can only contain letters and spaces.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Email -->
+        <label class="smm-form-label" for="register-email">Email Address</label>
+        <mat-form-field appearance="outline" class="smm-form-field">
+          <mat-icon matPrefix>mail</mat-icon>
+          <input
+            matInput
+            id="register-email"
+            type="email"
+            formControlName="email"
+            placeholder="you@company.com"
+            autocomplete="email"
+          />
+          @if (form.controls.email.hasError('required')) {
+            <mat-error>{{ messages.required('Email address') }}</mat-error>
+          } @else if (form.controls.email.hasError('email')) {
+            <mat-error>{{ messages.email }}</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Password -->
+        <label class="smm-form-label" for="register-password">Password</label>
+        <mat-form-field appearance="outline" class="smm-form-field">
+          <mat-icon matPrefix>lock</mat-icon>
+          <input
+            matInput
+            id="register-password"
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            placeholder="Create a password"
+            autocomplete="new-password"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            class="smm-icon-btn--plain me-1"
+            [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+            [attr.aria-pressed]="!hidePassword()"
+            (click)="hidePassword.set(!hidePassword())"
+          >
+            <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required')) {
+            <mat-error>{{ messages.required('Password') }}</mat-error>
+          } @else if (form.controls.password.hasError('minlength')) {
+            <mat-error>Password must be at least {{ passwordMinLength }} characters.</mat-error>
+          } @else if (form.controls.password.hasError('pattern')) {
+            <mat-error>Use uppercase, lowercase, a number & a special character.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Confirm Password (live match check on every keystroke) -->
+        <label class="smm-form-label" for="register-confirm-password">Confirm Password</label>
+        <mat-form-field appearance="outline" class="smm-form-field">
+          <mat-icon matPrefix>lock_reset</mat-icon>
+          <input
+            matInput
+            id="register-confirm-password"
+            [type]="hideConfirmPassword() ? 'password' : 'text'"
+            formControlName="confirmPassword"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+            [errorStateMatcher]="confirmPasswordMatcher"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            class="smm-icon-btn--plain me-1"
+            [attr.aria-label]="hideConfirmPassword() ? 'Show password' : 'Hide password'"
+            [attr.aria-pressed]="!hideConfirmPassword()"
+            (click)="hideConfirmPassword.set(!hideConfirmPassword())"
+          >
+            <mat-icon>{{ hideConfirmPassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.confirmPassword.hasError('required')) {
+            <mat-error>{{ messages.required('Confirm password') }}</mat-error>
+          } @else if (form.hasError('passwordMismatch')) {
+            <mat-error>Passwords do not match.</mat-error>
+          }
+          @if (passwordsMatch()) {
+            <mat-hint class="smm-auth__match-hint"
+              ><mat-icon>check_circle</mat-icon>Passwords match</mat-hint
+            >
+          }
+        </mat-form-field>
+
+        <div class="mb-3">
+          <mat-checkbox formControlName="acceptTerms">
+            I agree to the <span class="smm-text-strong">Terms</span> &amp;
+            <span class="smm-text-strong">Privacy Policy</span>
+          </mat-checkbox>
+          @if (
+            form.controls.acceptTerms.invalid && (form.controls.acceptTerms.touched || submitted())
+          ) {
+            <div class="smm-auth__check-error">Please accept the terms to continue.</div>
+          }
+        </div>
+
+        <button mat-flat-button type="submit" class="w-100 mb-3" [disabled]="loading()">
+          {{ loading() ? 'Creating account…' : 'Sign Up' }}
+        </button>
+      </form>
+
+      <p class="smm-auth__switch">Already have an account? <a routerLink="/login">Sign in</a></p>
+
+      <p class="smm-auth__copyright">{{ copyright }}</p>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,12 @@
+<button mat-icon-button type="button" class="smm-action-button smm-action-button--view"
+  matTooltip="View" [attr.aria-label]="'View ' + itemLabel()" (click)="view.emit()">
+  <mat-icon>visibility</mat-icon>
+</button>
+<button mat-icon-button type="button" class="smm-action-button"
+  matTooltip="Edit" [attr.aria-label]="'Edit ' + itemLabel()" (click)="edit.emit()">
+  <mat-icon>edit</mat-icon>
+</button>
+<button mat-icon-button type="button" class="smm-action-button smm-action-button--delete"
+  matTooltip="Delete" [attr.aria-label]="'Delete ' + itemLabel()" (click)="delete.emit()">
+  <mat-icon>delete</mat-icon>
+</button>

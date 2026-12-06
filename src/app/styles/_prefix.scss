@@ -1,0 +1,57 @@
+// =============================================================
+// Namespace + reusable mixins. No CSS output.
+// All application classes use the `smm-` prefix (e.g. .smm-page-title)
+// and CSS custom properties use `--smm-` (e.g. var(--smm-primary)).
+// =============================================================
+@use 'sass:map';
+@use 'variable' as v;
+
+$prefix: 'smm';
+
+// Media queries ------------------------------------------------
+@mixin media-up($bp) {
+  @media (min-width: map.get(v.$breakpoints, $bp)) {
+    @content;
+  }
+}
+
+@mixin media-down($bp) {
+  @media (max-width: map.get(v.$breakpoints, $bp) - 0.02px) {
+    @content;
+  }
+}
+
+// Helpers ------------------------------------------------------
+@mixin icon-size($size) {
+  width: $size;
+  height: $size;
+  font-size: $size;
+}
+
+@mixin focus-ring {
+  outline: 2px solid v.$primary-color;
+  outline-offset: 2px;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin reset-button {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+@mixin card-surface {
+  background: v.$surface-color;
+  border: 1px solid v.$border-color;
+  border-radius: v.$card-border-radius;
+  box-shadow: v.$shadow-xs;
+}

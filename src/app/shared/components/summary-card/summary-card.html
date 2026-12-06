@@ -1,0 +1,15 @@
+<span class="smm-summary-card__icon" aria-hidden="true"><mat-icon>{{ metric().icon }}</mat-icon></span>
+<div class="smm-summary-card__body">
+  <span class="smm-summary-card__label">{{ metric().label }}</span>
+  <span class="smm-summary-card__value">
+    {{ metric().value }}
+    @if (metric().change) {
+      <small class="smm-summary-card__change">{{ metric().change }}</small>
+    }
+  </span>
+</div>
+@if (sparkline()) {
+  <svg class="smm-summary-card__trend" viewBox="0 0 72 26" aria-hidden="true" focusable="false">
+    <polyline [attr.points]="sparkline()" />
+  </svg>
+}

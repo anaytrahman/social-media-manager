@@ -1,0 +1,74 @@
+<div class="smm-sidebar__top">
+  @if (collapsed()) {
+    <button mat-icon-button type="button" class="smm-icon-btn--plain" matTooltip="Expand menu" matTooltipPosition="right"
+      aria-label="Expand sidebar" (click)="collapseToggle.emit()">
+     <mat-icon>menu</mat-icon>
+    </button>
+  } @else {
+    <span class="smm-sidebar__title">MENU</span>
+    <div class="smm-sidebar__tools">
+      <!-- <button mat-icon-button type="button" class="smm-icon-btn--plain" aria-label="Menu options" matTooltip="Options">
+        <mat-icon>more_vert</mat-icon>
+      </button> -->
+      <button mat-icon-button type="button" class="smm-icon-btn--plain"
+        [attr.aria-label]="mobile() ? 'Close navigation' : 'Collapse sidebar'" (click)="collapseToggle.emit()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+</div>
+
+<nav class="smm-sidebar__nav" aria-label="Main navigation">
+  <ul class="smm-nav">
+    @for (item of items; track item.id) {
+      <li>
+        @if (item.children; as children) {
+          @let isOpen = openGroups().has(item.id) && !collapsed();
+          <button type="button" class="smm-nav__link" [class.is-parent-active]="activeParentId() === item.id"
+            [attr.aria-expanded]="isOpen" (click)="toggleGroup(item)"
+            [matTooltip]="item.label" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
+            <mat-icon class="smm-nav__icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span class="smm-nav__label">{{ item.label }}</span>
+            <mat-icon class="smm-nav__chevron" aria-hidden="true">{{ isOpen ? 'expand_more' : 'chevron_right' }}</mat-icon>
+          </button>
+          @if (isOpen) {
+            <ul class="smm-nav__sub">
+              @for (child of children; track child.id) {
+                <li><ng-container [ngTemplateOutlet]="leaf" [ngTemplateOutletContext]="{ $implicit: child, sub: true }" /></li>
+              }
+            </ul>
+          }
+        } @else {
+          <ng-container [ngTemplateOutlet]="leaf" [ngTemplateOutletContext]="{ $implicit: item, sub: false }" />
+        }
+      </li>
+    }
+  </ul>
+</nav>
+
+<div class="smm-sidebar__footer">
+  <span class="smm-sidebar__help" [matTooltip]="footer.helpLabel" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
+    <mat-icon aria-hidden="true">{{ footer.helpIcon }}</mat-icon>
+    @if (!collapsed()) { {{ footer.helpLabel }} }
+  </span>
+  @if (!collapsed()) {
+    <span>v{{ version }}</span>
+  }
+</div>
+
+<ng-template #leaf let-item let-sub="sub">
+  @if (item.route && !item.disabled) {
+    <a class="smm-nav__link" [class.smm-nav__link--sub]="sub" [routerLink]="item.route" routerLinkActive="is-active"
+      ariaCurrentWhenActive="page" (click)="navigate.emit()"
+      [matTooltip]="item.label" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
+      <mat-icon class="smm-nav__icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+      <span class="smm-nav__label">{{ item.label }}</span>
+    </a>
+  } @else {
+    <span class="smm-nav__link is-disabled" [class.smm-nav__link--sub]="sub" aria-disabled="true"
+      [matTooltip]="collapsed() ? item.label : 'Coming soon'" matTooltipPosition="right">
+      <mat-icon class="smm-nav__icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+      <span class="smm-nav__label">{{ item.label }}</span>
+    </span>
+  }
+</ng-template>

@@ -1,0 +1,41 @@
+<!-- @if (alert.message()) {
+  <div
+    class="alert alert-dismissible shadow"
+    [class.alert-success]="alert.type() === 'success'"
+    [class.alert-danger]="alert.type() === 'danger'"
+    role="alert">
+
+    {{ alert.message() }} 
+
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="alert.close()">
+    </button>
+
+  </div>
+} -->
+@if (alert.message()) {
+  <div
+    class="alert alert-dismissible shadow d-flex align-items-center gap-2"
+    [class.alert-success]="alert.type() === 'success'"
+    [class.alert-danger]="alert.type() === 'danger'"
+    role="alert">
+
+    
+
+    <span>{{ alert.message() }}</span>
+    <span class="material-symbols-outlined">
+      {{ alert.type() === 'success' ? 'check_circle' : 'error' }}
+    </span>
+
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="alert.close()">
+    </button>
+
+  </div>
+}

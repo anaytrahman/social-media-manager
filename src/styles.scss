@@ -1,0 +1,117 @@
+// Global styles. Bootstrap (grid + utilities only), Inter and Material Symbols
+// are registered once in angular.json → "styles".
+@use '@angular/material' as mat;
+@use './app/styles/variable' as v;
+@use './app/styles/all';
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$blue-palette,
+        tertiary: mat.$blue-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: v.$font-family,
+        brand-family: v.$font-family,
+      ),
+      density: -2,
+    )
+  );
+
+  // Align Material system tokens with the design system
+  @include mat.theme-overrides(
+    (
+      primary: v.$primary-color,
+      on-primary: v.$text-on-primary,
+      primary-container: v.$primary-light,
+      on-primary-container: v.$primary-hover,
+      surface: v.$surface-color,
+      surface-container: v.$surface-color,
+      surface-container-low: v.$surface-color,
+      surface-container-high: v.$surface-color,
+      on-surface: v.$text-primary,
+      on-surface-variant: v.$text-secondary,
+      outline: v.$border-strong,
+      outline-variant: v.$border-color,
+      error: v.$danger-text,
+    )
+  );
+
+  @include mat.button-overrides(
+    (
+      filled-container-shape: v.$border-radius,
+      filled-container-height: v.$control-height,
+      filled-horizontal-padding: 16px,
+      filled-label-text-weight: v.$font-weight-semibold,
+      filled-label-text-size: 13.5px,
+      outlined-container-shape: v.$border-radius,
+      outlined-container-height: v.$control-height,
+      outlined-horizontal-padding: 16px,
+      outlined-outline-color: v.$border-color,
+      outlined-label-text-color: v.$text-primary,
+      outlined-label-text-weight: v.$font-weight-semibold,
+      outlined-label-text-size: 13.5px,
+      text-container-shape: v.$border-radius,
+      text-label-text-weight: v.$font-weight-medium,
+    )
+  );
+
+  @include mat.icon-button-overrides(
+    (
+      container-shape: v.$border-radius,
+      icon-color: v.$text-secondary,
+    )
+  );
+
+  @include mat.form-field-overrides(
+    (
+      container-height: v.$control-height,
+      container-vertical-padding: 9px,
+      container-text-size: v.$font-size-base,
+      outlined-container-shape: v.$border-radius,
+      outlined-outline-color: v.$border-color,
+      outlined-hover-outline-color: v.$border-strong,
+      outlined-focus-outline-width: 1.5px,
+      outlined-input-text-placeholder-color: v.$text-muted,
+      leading-icon-color: v.$text-secondary,
+      trailing-icon-color: v.$text-secondary,
+    )
+  );
+
+  @include mat.checkbox-overrides(
+    (
+      unselected-icon-color: v.$border-strong,
+      state-layer-size: 32px,
+    )
+  );
+
+  @include mat.menu-overrides(
+    (
+      container-shape: v.$card-border-radius,
+      container-elevation-shadow: v.$shadow-menu,
+      item-label-text-size: 13.5px,
+      item-label-text-weight: v.$font-weight-medium,
+      item-icon-size: 18px,
+      item-icon-color: v.$text-secondary,
+    )
+  );
+
+  @include mat.tooltip-overrides(
+    (
+      container-color: v.$text-primary,
+      container-shape: v.$border-radius,
+      supporting-text-size: v.$font-size-sm,
+    )
+  );
+
+  @include mat.select-overrides(
+    (
+      trigger-text-size: v.$font-size-base,
+      container-elevation-shadow: v.$shadow-menu,
+    )
+  );
+}

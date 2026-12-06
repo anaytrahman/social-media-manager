@@ -1,0 +1,64 @@
+<div class="smm-header__left">
+   
+  
+  <div class="smm-brand">
+     <img class="smm-logo" [src]="app.logoUrl" [alt]="app.name + ' logo'" width="36" height="36" />
+    <span class="smm-brand__text d-none d-md-flex">
+      <span class="smm-brand__name">{{ app.name }}</span>
+      <!-- <span class="smm-brand__tagline">{{ app.tagline }}</span> -->
+    </span>
+    <!-- <img class="smm-logo" [src]="app.logoUrl" [alt]="app.name + ' logo'" width="36" height="36" /> -->
+  </div>
+</div>
+
+<div class="smm-header__right">
+ 
+
+
+
+
+  @if (showMenuButton()) {
+    <button mat-icon-button type="button" class="smm-icon-btn--ghost" aria-label="Open navigation" (click)="menuToggle.emit()">
+      <mat-icon>menu</mat-icon>
+    </button>
+  }
+<button mat-icon-button type="button" class="smm-icon-btn--ghost smm-header__bell" matTooltip="Notifications"
+    [attr.aria-label]="'Notifications, ' + notificationCount + ' unread'">
+    <mat-icon>notifications</mat-icon>
+    @if (notificationCount) {
+      <span class="smm-header__badge" aria-hidden="true">{{ notificationCount }}</span>
+    }
+  </button>
+  <span class="smm-header__divider d-none d-md-block" aria-hidden="true"></span>
+  @if (user(); as user) {
+    <button type="button" class="smm-profile" [matMenuTriggerFor]="profileMenuRef" #trigger="matMenuTrigger"
+      [class.is-open]="trigger.menuOpen" aria-label="Open profile menu">
+      <smm-user-avatar [name]="user.name" [imageUrl]="user.avatarUrl" size="md" [ring]="true" />
+      <span class="smm-profile__text d-none d-sm-flex">
+        <span class="smm-profile__name">{{ user.name }}</span>
+        <span class="smm-profile__role">{{ user.role }}</span>
+      </span>
+      <mat-icon class="smm-profile__caret">{{ trigger.menuOpen ? 'expand_less' : 'expand_more' }}</mat-icon>
+    </button>
+
+    <mat-menu #profileMenuRef="matMenu" xPosition="after">
+      <div class="smm-menu-header" role="presentation">
+        <smm-user-avatar [name]="user.name" [imageUrl]="user.avatarUrl" size="md" />
+        <div>
+          <div class="smm-menu-header__name">{{ user.name }}</div>
+          <div class="smm-menu-header__email">{{ user.email }}</div>
+        </div>
+      </div>
+      @for (item of profileMenu; track item.id) {
+        @if (item.dividerBefore) {
+          <div class="smm-menu-divider" role="separator"></div>
+        }
+        <button mat-menu-item type="button" [disabled]="item.disabled" [class.smm-menu-item--danger]="item.danger"
+          (click)="onMenuAction(item.id)">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </button>
+      }
+    </mat-menu>
+  }
+</div>

@@ -1,0 +1,203 @@
+<div class="smm-screens-container">
+      <smm-page-header title="Manager List" description="Manage managers, their roles and account access." [breadcrumbs]="breadcrumbs">
+ 
+</smm-page-header>
+
+
+
+<smm-table-toolbar searchPlaceholder="Search managers..." [(search)]="searchText" [filterCount]="appliedFilterCount()"
+  [filterActive]="filterDrawerOpen()" (filterClick)="openFilters()" (refreshClick)="refresh()">
+  <button mat-stroked-button type="button" (click)="onAction('export')"><mat-icon>download</mat-icon>Export</button>
+  <button mat-flat-button type="button" (click)="onAction('add')"><mat-icon>add</mat-icon>Add Manager</button>
+</smm-table-toolbar>
+
+<section class="smm-table-card" aria-label="Managers">
+  @if (selectedCount()) {
+    <div class="smm-bulk-bar" role="region" aria-label="Bulk actions">
+      <span class="smm-bulk-bar__count" aria-live="polite"><mat-icon>check_box</mat-icon>{{ selectedCount() }} selected</span>
+      <button mat-stroked-button type="button" class="smm-btn-sm" (click)="onAction('bulk')"><mat-icon>check_circle</mat-icon>Activate</button>
+      <button mat-stroked-button type="button" class="smm-btn-sm" (click)="onAction('bulk')"><mat-icon>do_not_disturb_on</mat-icon>Deactivate</button>
+      <button mat-stroked-button type="button" class="smm-btn-sm" (click)="onAction('bulk')"><mat-icon>download</mat-icon>Export Selected</button>
+      <button mat-stroked-button type="button" class="smm-btn-sm smm-btn-danger" (click)="onAction('bulk')"><mat-icon>delete</mat-icon>Delete</button>
+      <button mat-button type="button" class="smm-btn-sm smm-bulk-bar__clear" (click)="clearSelection()"><mat-icon>close</mat-icon>Clear selection</button>
+    </div>
+  }
+
+  <div class="smm-table-scroll">
+    <table mat-table [dataSource]="pagedManagers()" class="smm-data-table" matSort [matSortActive]="sort().active"
+      [matSortDirection]="sort().direction" (matSortChange)="sort.set($event)">
+
+      <ng-container matColumnDef="select">
+        <th mat-header-cell *matHeaderCellDef class="smm-col-select">
+          <mat-checkbox [checked]="allPageSelected()" [indeterminate]="somePageSelected()"
+            [disabled]="!pagedManagers().length" (change)="togglePageSelection()" aria-label="Select all rows on this page" />
+        </th>
+        <td mat-cell *matCellDef="let row" class="smm-col-select">
+          <mat-checkbox [checked]="selectedIds().has(row.id)" (change)="toggleRow(row.id)" [aria-label]="'Select ' + row.name" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="srNo">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Sr. No.</th>
+        <td mat-cell *matCellDef="let row; let i = index" class="smm-cell-muted">{{ pageOffset() + i + 1 | number: '2.0-0' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Manager Name</th>
+        <td mat-cell *matCellDef="let row">
+          <div class="smm-user-cell">
+            <!-- <smm-user-avatar [name]="row.name" /> -->
+            <div>
+              <div class="smm-user-cell__name">{{ row.name }}</div>
+              <!-- <div class="smm-user-cell__meta">{{ row.id }}</div> -->
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+        <td mat-cell *matCellDef="let row" class="smm-cell-muted">{{ row.email }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="contact">
+        <th mat-header-cell *matHeaderCellDef>Contact</th>
+        <td mat-cell *matCellDef="let row">{{ row.contact }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>City</th>
+        <td mat-cell *matCellDef="let row">{{ row.city }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Role</th>
+        <td mat-cell *matCellDef="let row">{{ row.role }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+        <td mat-cell *matCellDef="let row"><smm-status-badge [status]="row.status" /></td>
+      </ng-container>
+
+      <ng-container matColumnDef="registeredDate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Registered Date</th>
+        <td mat-cell *matCellDef="let row" class="smm-cell-muted">{{ row.registeredDate | date: dateFormat }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actionBy">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Action By</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="smm-user-cell smm-user-cell--sm"><smm-user-avatar [name]="row.actionBy" size="sm" />{{ row.actionBy }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions" stickyEnd="true">
+        <th mat-header-cell *matHeaderCellDef class="smm-col-actions">Actions</th>
+        <td mat-cell *matCellDef="let row" class="smm-col-actions">
+          <!-- <smm-action-buttons [itemLabel]="row.name" (view)="onAction('view', row)" (edit)="onAction('edit', row)"
+            (delete)="onAction('delete', row)" /> -->
+             <div class="action-btn-wrapper">
+                 <button mat-icon-button type="button" class="smm-action-button smm-action-button--view"
+  matTooltip="View" [attr.aria-label]="'View ' + itemLabel()" (click)="viewDetails()">
+  <mat-icon>visibility</mat-icon>
+</button>
+<button mat-icon-button type="button" class="smm-action-button"
+  matTooltip="Edit" [attr.aria-label]="'Edit ' + itemLabel()" (click)="editDetails()">
+  <mat-icon>edit</mat-icon>
+</button>
+<button mat-icon-button type="button" class="smm-action-button smm-action-button--delete"
+  matTooltip="Delete" [attr.aria-label]="'Delete ' + itemLabel()" (click)="deleteDetails()">
+  <mat-icon>delete</mat-icon>
+</button>
+             </div>
+
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns" [class.is-selected]="selectedIds().has(row.id)"></tr>
+      <tr *matNoDataRow>
+        <td class="smm-table-empty" [attr.colspan]="columns.length">
+          <div class="smm-empty-state">
+            <mat-icon>person_search</mat-icon>
+            <span class="smm-empty-state__title">No managers found</span>
+            <span>Try a different search term or reset the filters.</span>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <smm-pagination [length]="sortedManagers().length" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+    [pageSizeOptions]="pageSizeOptions" itemLabel="managers" (pageChange)="onPageChange($event)" />
+</section>
+
+<!-- <smm-filter-drawer [(open)]="filterDrawerOpen" subtitle="Refine the manager list" (apply)="applyFilters()" (reset)="resetFilters()">
+  <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" novalidate>
+    <div class="smm-form-group">
+      <label class="smm-form-label" for="filter-name">Manager Name</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="smm-form-field">
+        <mat-icon matPrefix>person</mat-icon>
+        <input matInput id="filter-name" formControlName="name" placeholder="Enter manager name" cdkFocusInitial />
+      </mat-form-field>
+    </div>
+
+    <div class="smm-form-group">
+      <label class="smm-form-label" for="filter-email">Email Address</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="smm-form-field">
+        <mat-icon matPrefix>mail</mat-icon>
+        <input matInput id="filter-email" formControlName="email" placeholder="Enter email address" />
+      </mat-form-field>
+    </div>
+
+    @for (select of selectFilters; track select.key) {
+      <div class="smm-form-group">
+        <span class="smm-form-label" [id]="'filter-' + select.key">{{ select.label }}</span>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="smm-form-field">
+          <mat-select [formControlName]="select.key" [aria-labelledby]="'filter-' + select.key" [placeholder]="select.all">
+            <mat-option value="">{{ select.all }}</mat-option>
+            @for (option of select.items; track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    }
+
+    <div class="smm-form-row smm-form-group">
+      <div>
+        <label class="smm-form-label" for="filter-from">Registered From</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="smm-form-field">
+          <input matInput id="filter-from" [matDatepicker]="fromPicker" formControlName="registeredFrom"
+            [max]="filterForm.controls.registeredTo.value" placeholder="Start date" />
+          <mat-datepicker-toggle matIconSuffix [for]="fromPicker" />
+          <mat-datepicker #fromPicker />
+        </mat-form-field>
+      </div>
+      <div>
+        <label class="smm-form-label" for="filter-to">Registered To</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="smm-form-field">
+          <input matInput id="filter-to" [matDatepicker]="toPicker" formControlName="registeredTo"
+            [min]="filterForm.controls.registeredFrom.value" placeholder="End date" />
+          <mat-datepicker-toggle matIconSuffix [for]="toPicker" />
+          <mat-datepicker #toPicker />
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="smm-form-group">
+      <span class="smm-form-label" id="filter-action-by">Action By</span>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="smm-form-field">
+        <mat-select formControlName="actionBy" aria-labelledby="filter-action-by" placeholder="All admins">
+          <mat-option value="">All admins</mat-option>
+          @for (option of options.actionBy; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </form>
+</smm-filter-drawer> -->
+
+</div>

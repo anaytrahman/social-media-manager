@@ -1,0 +1,42 @@
+<p class="smm-pagination__info" aria-live="polite">
+  Showing <strong>{{ rangeStart() }}–{{ rangeEnd() }}</strong> of <strong>{{ length() }}</strong> {{ itemLabel() }}
+</p>
+
+<div class="smm-pagination__controls">
+  <div class="smm-pagination__size">
+    <span id="smm-rows-per-page">Rows per page</span>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="smm-pagination__size-field">
+      <mat-select [value]="pageSize()" (valueChange)="changePageSize($event)" aria-labelledby="smm-rows-per-page">
+        @for (size of pageSizeOptions(); track size) {
+          <mat-option [value]="size">{{ size }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <nav class="smm-pagination__pages" aria-label="Pagination">
+    <button mat-icon-button type="button" class="smm-page-btn--nav" [disabled]="isFirst()" (click)="goTo(0)"
+      aria-label="First page"><mat-icon>keyboard_double_arrow_left</mat-icon></button>
+    <button mat-icon-button type="button" class="smm-page-btn--nav" [disabled]="isFirst()" (click)="goTo(pageIndex() - 1)"
+      aria-label="Previous page"><mat-icon>chevron_left</mat-icon></button>
+
+    @for (token of pages(); track token) {
+      @if (isPageNumber(token)) {
+        @if (token === pageIndex()) {
+          <button mat-flat-button type="button" class="smm-page-btn" aria-current="page"
+            [attr.aria-label]="'Page ' + (token + 1)">{{ token + 1 }}</button>
+        } @else {
+          <button mat-button type="button" class="smm-page-btn" (click)="goTo(token)"
+            [attr.aria-label]="'Page ' + (token + 1)">{{ token + 1 }}</button>
+        }
+      } @else {
+        <span class="smm-pagination__gap" aria-hidden="true">…</span>
+      }
+    }
+
+    <button mat-icon-button type="button" class="smm-page-btn--nav" [disabled]="isLast()" (click)="goTo(pageIndex() + 1)"
+      aria-label="Next page"><mat-icon>chevron_right</mat-icon></button>
+    <button mat-icon-button type="button" class="smm-page-btn--nav" [disabled]="isLast()" (click)="goTo(totalPages() - 1)"
+      aria-label="Last page"><mat-icon>keyboard_double_arrow_right</mat-icon></button>
+  </nav>
+</div>

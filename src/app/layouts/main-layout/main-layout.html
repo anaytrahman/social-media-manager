@@ -1,0 +1,24 @@
+<div class="main-smm-container">
+  <smm-header [showMenuButton]="isMobile()" (menuToggle)="toggleSidebar()" />
+
+<div class="smm-app__body">
+  <smm-nav-sidebar
+    [collapsed]="collapsed() && !isMobile()"
+    [mobile]="isMobile()"
+    [mobileOpen]="mobileOpen()"
+    (collapseToggle)="toggleSidebar()"
+    (navigate)="closeMobileNav()" />
+
+  @if (isMobile() && mobileOpen()) {
+    <div class="smm-sidebar-backdrop" (click)="closeMobileNav()" aria-hidden="true"></div>
+  }
+
+  <main class="smm-main" id="main-content">
+    <div class="smm-main__content">
+      <router-outlet />
+    </div>
+    <smm-footer />
+  </main>
+</div>
+
+</div>

@@ -1,0 +1,30 @@
+@if (open()) {
+  <div class="smm-drawer-backdrop" (click)="close()" aria-hidden="true"></div>
+
+  <aside class="smm-filter-drawer" role="dialog" aria-modal="true" [attr.aria-labelledby]="titleId"
+    cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+    <header class="smm-filter-drawer__header">
+      <div class="smm-filter-drawer__heading">
+        <span class="smm-filter-drawer__icon" aria-hidden="true"><mat-icon>tune</mat-icon></span>
+        <div>
+          <h2 class="smm-filter-drawer__title" [id]="titleId">{{ title() }}</h2>
+          @if (subtitle()) {
+            <p class="smm-filter-drawer__subtitle">{{ subtitle() }}</p>
+          }
+        </div>
+      </div>
+      <button mat-icon-button type="button" class="smm-icon-btn" aria-label="Close filters" (click)="close()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+
+    <div class="smm-filter-drawer__body">
+      <ng-content />
+    </div>
+
+    <footer class="smm-filter-drawer__footer">
+      <button mat-stroked-button type="button" (click)="reset.emit()"><mat-icon>restart_alt</mat-icon>Reset Filters</button>
+      <button mat-flat-button type="button" (click)="apply.emit()"><mat-icon>check</mat-icon>Apply Filters</button>
+    </footer>
+  </aside>
+}

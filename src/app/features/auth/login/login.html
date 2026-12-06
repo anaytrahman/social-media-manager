@@ -1,0 +1,72 @@
+<div class="smm-auth">
+  <section class="smm-auth__banner" aria-hidden="true">
+    <div class="smm-brand">
+      <img class="smm-logo" [src]="app.logoUrl" alt="" width="36" height="36" />
+      <span class="smm-brand__name">{{ app.name }}</span>
+    </div>
+    <div class="smm-auth__banner-content">
+      <h2 class="smm-auth__headline">Plan, publish and manage every social channel from one console.</h2>
+      <p class="smm-auth__lead">Coordinate admins and managers, schedule content and track performance across all your connected accounts.</p>
+      <img class="smm-auth__illustration" src="images/login-illustration.svg" alt="" width="560" height="400" />
+    </div>
+  </section>
+
+  <section class="smm-auth__panel">
+    <div class="smm-auth__form-wrap">
+      <div class="smm-brand smm-auth__mobile-brand">
+        <img class="smm-logo" [src]="app.logoUrl" alt="" width="36" height="36" />
+        <span class="smm-brand__name">{{ app.name }}</span>
+      </div>
+
+      <h1 class="smm-page-title">Welcome Back</h1>
+      <p class="smm-page-description mt-1 mb-4">Login  to continue to your {{ app.tagline.toLowerCase() }}.</p>
+
+      @if (loginError()) {
+        <div class="smm-form-alert" role="alert"><mat-icon>error</mat-icon>{{ loginError() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="loginHandler()" novalidate>
+        <label class="smm-form-label" for="login-email">Email Address</label>
+        <mat-form-field appearance="outline" class="smm-form-field">
+          <mat-icon matPrefix>mail</mat-icon>
+          <input matInput id="login-email" type="email" formControlName="email" placeholder="you@company.com" autocomplete="username" />
+          @if (form.controls.email.hasError('required')) {
+            <mat-error>{{ messages.required('Email address') }}</mat-error>
+          } @else if (form.controls.email.hasError('email')) {
+            <mat-error>{{ messages.email }}</mat-error>
+          }
+        </mat-form-field>
+
+        <label class="smm-form-label" for="login-password">Password</label>
+        <mat-form-field appearance="outline" class="smm-form-field">
+          <mat-icon matPrefix>lock</mat-icon>
+          <input matInput id="login-password" [type]="hidePassword() ? 'password' : 'text'" formControlName="password"
+            placeholder="Enter your password" autocomplete="current-password" />
+          <button mat-icon-button matSuffix type="button" class="smm-icon-btn--plain me-1"
+            [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'" [attr.aria-pressed]="!hidePassword()"
+            (click)="hidePassword.set(!hidePassword())">
+            <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required')) {
+            <mat-error>{{ messages.required('Password') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <!-- <mat-checkbox formControlName="rememberMe">Remember me</mat-checkbox> -->
+           <div class="new-user-wrap">New User? <span class="sign-up" (click)="navigateToSignup()">Sign up</span></div>
+          <span class="smm-text-secondary small" >Forgot password?</span>
+        </div>
+
+        <button mat-flat-button type="submit" class="w-100 mb-3">Login</button>
+      </form>
+
+      <div class="smm-hint-box">
+        <mat-icon>info</mat-icon>
+        <span>Demo login: <span class="smm-text-strong">{{ demo.email }}</span> / <span class="smm-text-strong">{{ demo.password }}</span></span>
+      </div>
+
+      <p class="smm-auth__copyright">{{ copyright }}</p>
+    </div>
+  </section>
+</div>

@@ -1,15 +1,11 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { filter, map } from 'rxjs';
 import { APP_INFO } from '../../../shared/constants/app.constants';
-import { NAV_ITEMS, NavItem, SIDEBAR_FOOTER } from '../../../shared/constants/navigation.constants';
 import { MATERIAL_BUTTON_IMPORTS } from '../../../shared/material/material.imports';
 
 @Component({
   selector: 'smm-nav-sidebar',
-  imports: [RouterLink, RouterLinkActive, NgTemplateOutlet, ...MATERIAL_BUTTON_IMPORTS],
+  imports: [RouterLink, RouterLinkActive, ...MATERIAL_BUTTON_IMPORTS],
   templateUrl: './nav-sidebar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -30,43 +26,75 @@ export class NavSidebar {
   readonly collapseToggle = output<void>();
   readonly navigate = output<void>();
 
-  readonly items = NAV_ITEMS;
-  readonly footer = SIDEBAR_FOOTER;
   readonly version = APP_INFO.version;
 
-  private readonly currentUrl = toSignal(
-    this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map((event) => event.urlAfterRedirects),
-    ),
-    { initialValue: this.router.url },
-  );
+  /** Parent group that contains the current route (used for parent highlighting). */
+  readonly activeParentId = signal<string | null>(null);
 
-  /** Parent group that contains the active route. */
-  readonly activeParentId = computed(() => {
-    const url = this.currentUrl();
-    return this.items.find((item) => item.children?.some((child) => child.route && url.startsWith(child.route)))?.id ?? null;
-  });
+  /** Groups whose submenu is open. Groups the user opened stay open during navigation. */
+  readonly openGroups = signal<ReadonlySet<string>>(new Set());
 
-  /** Open groups; the active parent is always added on navigation, user toggles are kept. */
-  readonly openGroups = linkedSignal<string | null, ReadonlySet<string>>({
-    source: this.activeParentId,
-    computation: (activeId, previous) => {
-      const groups = new Set(previous?.value ?? []);
-      if (activeId) groups.add(activeId);
-      return groups;
-    },
-  });
+  constructor() {
+    // Direct URL entry / page refresh.
+    this.syncWithUrl(this.router.url);
 
-  toggleGroup(item: NavItem): void {
+    // Every completed navigation afterwards.
+    const subscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.syncWithUrl(event.urlAfterRedirects);
+      }
+    });
+    inject(DestroyRef).onDestroy(() => subscription.unsubscribe());
+  }
+
+  /** A group's submenu is visible only when it is open and the sidebar is expanded. */
+  isOpen(groupId: string): boolean {
+    return !this.collapsed() && this.openGroups().has(groupId);
+  }
+
+  /** Parent menu click: expands the sidebar if collapsed, otherwise toggles the group. */
+  toggleGroup(groupId: string): void {
     if (this.collapsed()) {
       this.collapseToggle.emit();
-      this.openGroups.update((groups) => new Set(groups).add(item.id));
+      this.openGroup(groupId);
       return;
     }
+
+    if (this.isOpen(groupId)) {
+      this.closeGroup(groupId);
+    } else {
+      this.openGroup(groupId);
+    }
+  }
+
+  /**
+   * Returns the parent group of a submenu route.
+   * Add one line here whenever a submenu item gets a real route.
+   */
+  private getParentId(url: string): string | null {
+    if (url.startsWith('/admin/users')) return 'admins';
+    if (url.startsWith('/admin/admin-list')) return 'admins';
+    if (url.startsWith('/admin/manager-list')) return 'managers';
+    return null;
+  }
+
+  /** Highlights the active parent and auto-opens it when the active parent changes. */
+  private syncWithUrl(url: string): void {
+    const parentId = this.getParentId(url);
+    if (parentId === this.activeParentId()) return;
+
+    this.activeParentId.set(parentId);
+    if (parentId) this.openGroup(parentId);
+  }
+
+  private openGroup(groupId: string): void {
+    this.openGroups.update((groups) => new Set(groups).add(groupId));
+  }
+
+  private closeGroup(groupId: string): void {
     this.openGroups.update((groups) => {
       const next = new Set(groups);
-      if (!next.delete(item.id)) next.add(item.id);
+      next.delete(groupId);
       return next;
     });
   }

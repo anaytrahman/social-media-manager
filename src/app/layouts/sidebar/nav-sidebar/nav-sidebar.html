@@ -1,3 +1,4 @@
+<!-- ==================== Sidebar Header ==================== -->
 <div class="smm-sidebar__top">
   @if (collapsed()) {
     <button mat-icon-button type="button" class="smm-icon-btn--plain" matTooltip="Expand menu" matTooltipPosition="right"
@@ -20,55 +21,208 @@
 
 <nav class="smm-sidebar__nav" aria-label="Main navigation">
   <ul class="smm-nav">
-    @for (item of items; track item.id) {
-      <li>
-        @if (item.children; as children) {
-          @let isOpen = openGroups().has(item.id) && !collapsed();
-          <button type="button" class="smm-nav__link" [class.is-parent-active]="activeParentId() === item.id"
-            [attr.aria-expanded]="isOpen" (click)="toggleGroup(item)"
-            [matTooltip]="item.label" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
-            <mat-icon class="smm-nav__icon" aria-hidden="true">{{ item.icon }}</mat-icon>
-            <span class="smm-nav__label">{{ item.label }}</span>
-            <mat-icon class="smm-nav__chevron" aria-hidden="true">{{ isOpen ? 'expand_more' : 'chevron_right' }}</mat-icon>
-          </button>
-          @if (isOpen) {
-            <ul class="smm-nav__sub">
-              @for (child of children; track child.id) {
-                <li><ng-container [ngTemplateOutlet]="leaf" [ngTemplateOutletContext]="{ $implicit: child, sub: true }" /></li>
-              }
-            </ul>
-          }
-        } @else {
-          <ng-container [ngTemplateOutlet]="leaf" [ngTemplateOutletContext]="{ $implicit: item, sub: false }" />
-        }
-      </li>
-    }
+
+    <!-- ==================== Dashboard ==================== -->
+    <li>
+      <a class="smm-nav__link" routerLink="/admin/dashboard" routerLinkActive="is-active"
+        ariaCurrentWhenActive="page" (click)="navigate.emit()"
+        matTooltip="Dashboard" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
+        <mat-icon class="smm-nav__icon" aria-hidden="true">grid_view</mat-icon>
+        <span class="smm-nav__label">Dashboard</span>
+      </a>
+    </li>
+
+    <!-- ==================== Admins ==================== -->
+    <li>
+      @let adminsOpen = isOpen('admins');
+      <button type="button" class="smm-nav__link" [class.is-parent-active]="activeParentId() === 'admins'"
+        [attr.aria-expanded]="adminsOpen" (click)="toggleGroup('admins')"
+        matTooltip="Admins" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
+        <mat-icon class="smm-nav__icon" aria-hidden="true">verified_user</mat-icon>
+        <span class="smm-nav__label">Admins</span>
+        <mat-icon class="smm-nav__chevron" aria-hidden="true">{{ adminsOpen ? 'expand_more' : 'chevron_right' }}</mat-icon>
+      </button>
+      @if (adminsOpen) {
+        <ul class="smm-nav__sub">
+          <!-- User List -->
+          <li>
+            <a class="smm-nav__link smm-nav__link--sub" routerLink="/admin/users" routerLinkActive="is-active"
+              ariaCurrentWhenActive="page" (click)="navigate.emit()"
+              matTooltip="User List" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
+              <mat-icon class="smm-nav__icon" aria-hidden="true">people</mat-icon>
+              <span class="smm-nav__label">User List</span>
+            </a>
+          </li>
+          <!-- Admin List (disabled) -->
+          <li>
+            <span class="smm-nav__link smm-nav__link--sub is-disabled" aria-disabled="true"
+              [matTooltip]="collapsed() ? 'Admin List' : 'Coming soon'" matTooltipPosition="right">
+              <mat-icon class="smm-nav__icon" aria-hidden="true">list</mat-icon>
+              <span class="smm-nav__label">Admin List</span>
+            </span>
+          </li>
+          <!-- Manage By Admin (disabled) -->
+          <li>
+            <span class="smm-nav__link smm-nav__link--sub is-disabled" aria-disabled="true"
+              [matTooltip]="collapsed() ? 'Manage By Admin' : 'Coming soon'" matTooltipPosition="right">
+              <mat-icon class="smm-nav__icon" aria-hidden="true">manage_accounts</mat-icon>
+              <span class="smm-nav__label">Manage By Admin</span>
+            </span>
+          </li>
+        </ul>
+      }
+    </li>
+
+    <!-- ==================== Managers ==================== -->
+    <li>
+      @let managersOpen = isOpen('managers');
+      <button type="button" class="smm-nav__link" [class.is-parent-active]="activeParentId() === 'managers'"
+        [attr.aria-expanded]="managersOpen" (click)="toggleGroup('managers')"
+        matTooltip="Managers" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
+        <mat-icon class="smm-nav__icon" aria-hidden="true">group</mat-icon>
+        <span class="smm-nav__label">Managers</span>
+        <mat-icon class="smm-nav__chevron" aria-hidden="true">{{ managersOpen ? 'expand_more' : 'chevron_right' }}</mat-icon>
+      </button>
+      @if (managersOpen) {
+        <ul class="smm-nav__sub">
+          <!-- Manager List -->
+          <li>
+            <a class="smm-nav__link smm-nav__link--sub" routerLink="/admin/manager-list" routerLinkActive="is-active"
+              ariaCurrentWhenActive="page" (click)="navigate.emit()"
+              matTooltip="Manager List" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
+              <mat-icon class="smm-nav__icon" aria-hidden="true">checklist</mat-icon>
+              <span class="smm-nav__label">Manager List</span>
+            </a>
+          </li>
+          <!-- Manager Activity (disabled) -->
+          <li>
+            <span class="smm-nav__link smm-nav__link--sub is-disabled" aria-disabled="true"
+              [matTooltip]="collapsed() ? 'Manager Activity' : 'Coming soon'" matTooltipPosition="right">
+              <mat-icon class="smm-nav__icon" aria-hidden="true">show_chart</mat-icon>
+              <span class="smm-nav__label">Manager Activity</span>
+            </span>
+          </li>
+        </ul>
+      }
+    </li>
+
+    <!-- ==================== Social Accounts ==================== -->
+    <li>
+      @let socialAccountsOpen = isOpen('social-accounts');
+      <button type="button" class="smm-nav__link" [class.is-parent-active]="activeParentId() === 'social-accounts'"
+        [attr.aria-expanded]="socialAccountsOpen" (click)="toggleGroup('social-accounts')"
+        matTooltip="Social Accounts" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
+        <mat-icon class="smm-nav__icon" aria-hidden="true">share</mat-icon>
+        <span class="smm-nav__label">Social Accounts</span>
+        <mat-icon class="smm-nav__chevron" aria-hidden="true">{{ socialAccountsOpen ? 'expand_more' : 'chevron_right' }}</mat-icon>
+      </button>
+      @if (socialAccountsOpen) {
+        <ul class="smm-nav__sub">
+          <!-- Connected Accounts (disabled) -->
+          <li>
+            <span class="smm-nav__link smm-nav__link--sub is-disabled" aria-disabled="true"
+              [matTooltip]="collapsed() ? 'Connected Accounts' : 'Coming soon'" matTooltipPosition="right">
+              <mat-icon class="smm-nav__icon" aria-hidden="true">link</mat-icon>
+              <span class="smm-nav__label">Connected Accounts</span>
+            </span>
+          </li>
+          <!-- Connect Account (disabled) -->
+          <li>
+            <span class="smm-nav__link smm-nav__link--sub is-disabled" aria-disabled="true"
+              [matTooltip]="collapsed() ? 'Connect Account' : 'Coming soon'" matTooltipPosition="right">
+              <mat-icon class="smm-nav__icon" aria-hidden="true">add_circle</mat-icon>
+              <span class="smm-nav__label">Connect Account</span>
+            </span>
+          </li>
+        </ul>
+      }
+    </li>
+
+    <!-- ==================== Content Management ==================== -->
+    <li>
+      @let contentManagementOpen = isOpen('content-management');
+      <button type="button" class="smm-nav__link" [class.is-parent-active]="activeParentId() === 'content-management'"
+        [attr.aria-expanded]="contentManagementOpen" (click)="toggleGroup('content-management')"
+        matTooltip="Content Management" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
+        <mat-icon class="smm-nav__icon" aria-hidden="true">description</mat-icon>
+        <span class="smm-nav__label">Content Management</span>
+        <mat-icon class="smm-nav__chevron" aria-hidden="true">{{ contentManagementOpen ? 'expand_more' : 'chevron_right' }}</mat-icon>
+      </button>
+      @if (contentManagementOpen) {
+        <ul class="smm-nav__sub">
+          <!-- All Posts (disabled) -->
+          <li>
+            <span class="smm-nav__link smm-nav__link--sub is-disabled" aria-disabled="true"
+              [matTooltip]="collapsed() ? 'All Posts' : 'Coming soon'" matTooltipPosition="right">
+              <mat-icon class="smm-nav__icon" aria-hidden="true">library_books</mat-icon>
+              <span class="smm-nav__label">All Posts</span>
+            </span>
+          </li>
+          <!-- Create Post (disabled) -->
+          <li>
+            <span class="smm-nav__link smm-nav__link--sub is-disabled" aria-disabled="true"
+              [matTooltip]="collapsed() ? 'Create Post' : 'Coming soon'" matTooltipPosition="right">
+              <mat-icon class="smm-nav__icon" aria-hidden="true">edit_square</mat-icon>
+              <span class="smm-nav__label">Create Post</span>
+            </span>
+          </li>
+          <!-- Scheduled Posts (disabled) -->
+          <li>
+            <span class="smm-nav__link smm-nav__link--sub is-disabled" aria-disabled="true"
+              [matTooltip]="collapsed() ? 'Scheduled Posts' : 'Coming soon'" matTooltipPosition="right">
+              <mat-icon class="smm-nav__icon" aria-hidden="true">schedule</mat-icon>
+              <span class="smm-nav__label">Scheduled Posts</span>
+            </span>
+          </li>
+          <!-- Drafts (disabled) -->
+          <li>
+            <span class="smm-nav__link smm-nav__link--sub is-disabled" aria-disabled="true"
+              [matTooltip]="collapsed() ? 'Drafts' : 'Coming soon'" matTooltipPosition="right">
+              <mat-icon class="smm-nav__icon" aria-hidden="true">draft</mat-icon>
+              <span class="smm-nav__label">Drafts</span>
+            </span>
+          </li>
+        </ul>
+      }
+    </li>
+
+    <!-- ==================== Content Calendar (disabled) ==================== -->
+    <li>
+      <span class="smm-nav__link is-disabled" aria-disabled="true"
+        [matTooltip]="collapsed() ? 'Content Calendar' : 'Coming soon'" matTooltipPosition="right">
+        <mat-icon class="smm-nav__icon" aria-hidden="true">calendar_month</mat-icon>
+        <span class="smm-nav__label">Content Calendar</span>
+      </span>
+    </li>
+
+    <!-- ==================== Reports (disabled) ==================== -->
+    <li>
+      <span class="smm-nav__link is-disabled" aria-disabled="true"
+        [matTooltip]="collapsed() ? 'Reports' : 'Coming soon'" matTooltipPosition="right">
+        <mat-icon class="smm-nav__icon" aria-hidden="true">bar_chart</mat-icon>
+        <span class="smm-nav__label">Reports</span>
+      </span>
+    </li>
+
+    <!-- ==================== Settings (disabled) ==================== -->
+    <li>
+      <span class="smm-nav__link is-disabled" aria-disabled="true"
+        [matTooltip]="collapsed() ? 'Settings' : 'Coming soon'" matTooltipPosition="right">
+        <mat-icon class="smm-nav__icon" aria-hidden="true">settings</mat-icon>
+        <span class="smm-nav__label">Settings</span>
+      </span>
+    </li>
+
   </ul>
 </nav>
 
+<!-- ==================== Sidebar Footer ==================== -->
 <div class="smm-sidebar__footer">
-  <span class="smm-sidebar__help" [matTooltip]="footer.helpLabel" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
-    <mat-icon aria-hidden="true">{{ footer.helpIcon }}</mat-icon>
-    @if (!collapsed()) { {{ footer.helpLabel }} }
+  <span class="smm-sidebar__help" matTooltip="Help Center" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
+    <mat-icon aria-hidden="true">help</mat-icon>
+    @if (!collapsed()) { Help Center }
   </span>
   @if (!collapsed()) {
     <span>v{{ version }}</span>
   }
 </div>
-
-<ng-template #leaf let-item let-sub="sub">
-  @if (item.route && !item.disabled) {
-    <a class="smm-nav__link" [class.smm-nav__link--sub]="sub" [routerLink]="item.route" routerLinkActive="is-active"
-      ariaCurrentWhenActive="page" (click)="navigate.emit()"
-      [matTooltip]="item.label" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
-      <mat-icon class="smm-nav__icon" aria-hidden="true">{{ item.icon }}</mat-icon>
-      <span class="smm-nav__label">{{ item.label }}</span>
-    </a>
-  } @else {
-    <span class="smm-nav__link is-disabled" [class.smm-nav__link--sub]="sub" aria-disabled="true"
-      [matTooltip]="collapsed() ? item.label : 'Coming soon'" matTooltipPosition="right">
-      <mat-icon class="smm-nav__icon" aria-hidden="true">{{ item.icon }}</mat-icon>
-      <span class="smm-nav__label">{{ item.label }}</span>
-    </span>
-  }
-</ng-template>

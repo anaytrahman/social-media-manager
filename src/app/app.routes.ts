@@ -30,6 +30,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/managers/manager-list/manager-list').then((m) => m.ManagerList),
       },
+      {
+        path: 'users',
+        title: 'User List · Social Media Manager',
+        loadComponent: () =>
+          import('./features/admin/user-list/user-list').then((m) => m.UserList),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
     ],
   },

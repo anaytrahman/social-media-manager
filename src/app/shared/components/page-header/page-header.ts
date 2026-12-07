@@ -10,7 +10,7 @@ export interface Breadcrumb {
 /** Compact page heading: breadcrumb, title, description and projected actions. */
 @Component({
   selector: 'smm-page-header',
-  imports: [RouterLink, MatIconModule],
+  imports: [ MatIconModule],
   templateUrl: './page-header.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'smm-page-header' },

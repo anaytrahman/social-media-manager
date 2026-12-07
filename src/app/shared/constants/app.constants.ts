@@ -11,6 +11,8 @@ export const COPYRIGHT_TEXT = `© ${APP_INFO.copyrightYear} ${APP_INFO.name}. Al
 export const ROUTE_PATHS = {
   login: '/login',
   dashboard: '/admin/dashboard',
+  users: '/admin/users',
+  adminList: '/admin/admin-list',
   managerList: '/admin/manager-list',
 } as const;
 

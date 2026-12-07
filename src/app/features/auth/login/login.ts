@@ -11,6 +11,7 @@ import {
 } from '../../../shared/material/material.imports';
 import { LoginService } from '../../../core/services/loginService';
 import { LocalStorage } from '../../../core/services/local-storage';
+import { AlertService } from '../../../core/services/alert';
 
 @Component({
   selector: 'smm-login',
@@ -28,7 +29,7 @@ export class Login {
   readonly demo = DEMO_CREDENTIALS;
   readonly messages = VALIDATION_MESSAGES;
   readonly _storage = inject(LocalStorage);
-
+ private readonly _alertService =inject(AlertService);
   readonly hidePassword = signal(true);
   readonly loginError = signal('');
 
@@ -44,6 +45,7 @@ export class Login {
 
   loginHandler(): void {
     this.loginError.set('');
+    debugger
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -55,13 +57,16 @@ export class Login {
       password,
     };
     this._loginService.login(payload).subscribe((res) => {
-       
+       debugger
       if (res.success) {
        const user = res.data;
         this.auth.login(user, user.token);
         // this._storage.setToken(user?.token);
         // this._storage.setLoggedInUser(user);
         this.router.navigateByUrl('/admin/dashboard');
+      }else{
+       
+        this._alertService.errorMessage(res.message);
       }
     });
    

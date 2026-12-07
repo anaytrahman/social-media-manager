@@ -1,5 +1,12 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Sort } from '@angular/material/sort';
 import { ActionButtons } from '../../../shared/components/action-buttons/action-buttons';
@@ -12,7 +19,11 @@ import { SummaryMetric } from '../../../shared/components/summary-card/summary-c
 import { TableToolbar } from '../../../shared/components/table-toolbar/table-toolbar';
 import { UserAvatar } from '../../../shared/components/user-avatar/user-avatar';
 import { ROUTE_PATHS } from '../../../shared/constants/app.constants';
-import { DATE_FORMATS, DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../../shared/constants/common.constants';
+import {
+  DATE_FORMATS,
+  DEFAULT_PAGE_SIZE,
+  PAGE_SIZE_OPTIONS,
+} from '../../../shared/constants/common.constants';
 import {
   EMPTY_MANAGER_FILTERS,
   MANAGER_FILTER_OPTIONS,
@@ -36,9 +47,20 @@ const toIsoDate = (date: Date): string =>
 @Component({
   selector: 'smm-manager-list',
   imports: [
-    DatePipe, DecimalPipe, ReactiveFormsModule,
-    ...MATERIAL_BUTTON_IMPORTS, ...MATERIAL_FORM_IMPORTS, ...MATERIAL_TABLE_IMPORTS,
-    PageHeader, SummaryCard, TableToolbar, StatusBadge, UserAvatar, ActionButtons, Pagination, FilterDrawer,
+    DatePipe,
+    DecimalPipe,
+    ReactiveFormsModule,
+    ...MATERIAL_BUTTON_IMPORTS,
+    ...MATERIAL_FORM_IMPORTS,
+    ...MATERIAL_TABLE_IMPORTS,
+    PageHeader,
+    //SummaryCard,
+    TableToolbar,
+    StatusBadge,
+    UserAvatar,
+   // ActionButtons,
+    Pagination,
+    //FilterDrawer,
   ],
   templateUrl: './manager-list.html',
   styleUrl: './manager-list.scss',
@@ -57,7 +79,7 @@ export class ManagerList {
   readonly dateFormat = DATE_FORMATS.display;
 
   readonly itemLabel = signal([]);
-  
+
   /** Dropdown filters rendered with one template block. */
   readonly selectFilters = [
     { key: 'role', label: 'Role', items: MANAGER_FILTER_OPTIONS.roles, all: 'All roles' },
@@ -108,11 +130,15 @@ export class ManagerList {
     const f = this.appliedFilters();
     const from = f.registeredFrom ? toIsoDate(f.registeredFrom) : '';
     const to = f.registeredTo ? toIsoDate(f.registeredTo) : '';
-    const includes = (value: string, query: string) => value.toLowerCase().includes(query.trim().toLowerCase());
+    const includes = (value: string, query: string) =>
+      value.toLowerCase().includes(query.trim().toLowerCase());
 
     return this.managers().filter(
       (m) =>
-        (!term || [m.name, m.email, m.id, m.contact, m.city, m.role].some((value) => value.toLowerCase().includes(term))) &&
+        (!term ||
+          [m.name, m.email, m.id, m.contact, m.city, m.role].some((value) =>
+            value.toLowerCase().includes(term),
+          )) &&
         (!f.name || includes(m.name, f.name)) &&
         (!f.email || includes(m.email, f.email)) &&
         (!f.role || m.role === f.role) &&
@@ -132,7 +158,9 @@ export class ManagerList {
     }
     const key = (active === 'srNo' ? 'id' : active) as ManagerSortKey;
     const factor = direction === 'asc' ? 1 : -1;
-    return [...list].sort((a, b) => a[key].localeCompare(b[key], undefined, { numeric: true }) * factor);
+    return [...list].sort(
+      (a, b) => a[key].localeCompare(b[key], undefined, { numeric: true }) * factor,
+    );
   });
 
   readonly pageOffset = computed(() => this.pageIndex() * this.pageSize());
@@ -141,7 +169,8 @@ export class ManagerList {
   );
 
   readonly appliedFilterCount = computed(
-    () => Object.values(this.appliedFilters()).filter((value) => value !== '' && value !== null).length,
+    () =>
+      Object.values(this.appliedFilters()).filter((value) => value !== '' && value !== null).length,
   );
   readonly selectedCount = computed(() => this.selectedIds().size);
   private readonly selectedOnPage = computed(
@@ -204,18 +233,15 @@ export class ManagerList {
     this.appliedFilters.set(EMPTY_MANAGER_FILTERS);
   }
 
-  private _alertMsg =  inject(AlertService)
-  viewDetails(){
-    debugger
-    this._alertMsg.sucessMessage("View Clicked")
+  private _alertMsg = inject(AlertService);
+  viewDetails() {
+    debugger;
+    this._alertMsg.sucessMessage('View Clicked');
   }
-   editDetails(){
-    this._alertMsg.errorMessage("Action Failed");
-    
+  editDetails() {
+    this._alertMsg.errorMessage('Action Failed');
   }
-   deleteDetails(){
-    
-  }
+  deleteDetails() {}
 
   /** Hook for Add / Export / View / Edit / Delete / bulk actions — intentionally not implemented yet. */
   onAction(_action: ManagerAction, _manager?: Manager): void {}
